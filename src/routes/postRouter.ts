@@ -17,6 +17,15 @@ import { getAllPostsPagination } from "#src/controllers/post/getAllPostsPaginati
 
 const postRouter = Router();
 
+// Routes available to all
+postRouter.get("/read-all/:username", getAllPosts);
+postRouter.get(
+  "/read-all/:username/pagination/:lastPostId",
+  getAllPostsPagination,
+);
+postRouter.get("/read/:postId", getPost);
+
+// Routes that need a logged account
 postRouter.use(isLogged);
 
 postRouter.post("/create", createPostValidators, fieldValidation, createPost);
@@ -29,11 +38,5 @@ postRouter.patch(
 );
 postRouter.get("/feed", getFeed);
 postRouter.get("/feed/pagination/:lastPostId", getFeedPagination);
-postRouter.get("/read/:postId", getPost);
-postRouter.get("/read-all/:username", getAllPosts);
-postRouter.get(
-  "/read-all/:username/pagination/:lastPostId",
-  getAllPostsPagination,
-);
 
 export { postRouter };
