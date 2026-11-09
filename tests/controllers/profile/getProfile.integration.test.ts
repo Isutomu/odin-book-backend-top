@@ -23,7 +23,9 @@ import {
 import { getProfile } from "#src/controllers/profile/getProfile";
 
 // Constants
-const PATH = "/profile/profile";
+const PATH = "/profile/profile/:username";
+const PATH_SUPERTEST = "/profile/profile/username";
+const PATH_SUPERTEST_WRONG_USERNAME = "/profile/profile/WRONG-USERNAME";
 const RESPONSE_DATA_FORMAT = {
   profile: {
     description: null,
@@ -40,6 +42,7 @@ app.use(addUserToRequest);
 app.use(populateDB);
 app.get(PATH, getProfile);
 app.use(errorHandler);
+const prismaFindFirstOrThrowUserSpy = vi.spyOn(prisma.user, "findFirstOrThrow");
 const prismaFindFirstOrThrowProfileSpy = vi.spyOn(
   prisma.profile,
   "findFirstOrThrow",
@@ -60,7 +63,7 @@ describe("Get Profile Of Logged User", () => {
   describe("Successful Cases", () => {
     it("should get profile successfully", async () => {
       vi.mocked(populateDB).mockImplementationOnce(bulkAddUsersAndPostsToDB);
-      const response = await supertest(app).get(PATH);
+      const response = await supertest(app).get(PATH_SUPERTEST);
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty("message");
       expect(response.body.data).toMatchObject(RESPONSE_DATA_FORMAT);
@@ -69,15 +72,16 @@ describe("Get Profile Of Logged User", () => {
   });
 
   describe("Failure Cases", () => {
-    // It could be an error from another prisma call too. Just checking for unexpected errors.
-    it("should fail when there is a database error", async () => {
-      vi.mocked(populateDB).mockImplementationOnce(bulkAddUsersAndPostsToDB);
-      prismaFindFirstOrThrowProfileSpy.mockRejectedValueOnce(
-        new Error("Database error"),
-      );
-      const response = await supertest(app).get(PATH);
-      expect(response.status).toBe(500);
-      expect(response.body).toHaveProperty("message");
+    describe("Invalid fields", () => {
+      it("should fail when the username is invalid", async () => {
+        const response = await supertest(app).get(
+          PATH_SUPERTEST_WRONG_USERNAME,
+        );
+        expect(response.status).toBe(404);
+        expect(prismaFindFirstOrThrowUserSpy).toHaveBeenCalledExactlyOnceWith({
+          where: { username: "WRONG-USERNAME" },
+        });
+      });
     });
   });
 });

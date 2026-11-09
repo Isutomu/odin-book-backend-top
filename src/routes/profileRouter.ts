@@ -12,11 +12,14 @@ import { fieldValidation } from "#src/middlewares/fieldValidation";
 
 const profileRouter = Router();
 
+// Routes available to all
+profileRouter.get("/profile/:username", getProfile);
+
+// Routes that need a logged account
 profileRouter.use(isLogged);
 
 profileRouter.get("/followers", getFollowers);
 profileRouter.get("/following", getFollowing);
-profileRouter.get("/profile", getProfile);
 profileRouter.patch(
   "/patchDescription",
   patchDescriptionValidators,
