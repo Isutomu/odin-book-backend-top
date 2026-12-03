@@ -9,6 +9,7 @@ import { getProfile } from "#src/controllers/profile/getProfile";
 import { patchDescription } from "#src/controllers/profile/patchDescription";
 import { patchDescriptionValidators } from "#src/validators/profile/patchDescriptionValidator";
 import { fieldValidation } from "#src/middlewares/fieldValidation";
+import { patchAvatar } from "#src/controllers/profile/patchAvatar";
 
 const profileRouter = Router();
 
@@ -26,5 +27,6 @@ profileRouter.patch(
   fieldValidation,
   patchDescription,
 );
+profileRouter.patch("/patchAvatar", patchAvatar);
 
 export { profileRouter };

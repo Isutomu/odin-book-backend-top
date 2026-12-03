@@ -20,6 +20,7 @@ const app = express();
 app.use(helmet());
 app.use(logger("tiny"));
 app.use(express.json({ limit: "50mb" }));
+app.use(express.raw({ type: "image/jpeg", limit: "50kb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Session Setup
