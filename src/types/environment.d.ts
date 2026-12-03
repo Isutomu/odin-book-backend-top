@@ -8,6 +8,9 @@ declare global {
       COOKIE_SECURE: "auto";
       COOKIE_SAME_SITE: "lax";
       SESSION_SECRET: string;
+      SUPABASE_URL: string;
+      SUPABASE_ANON_KEY: string;
+      SUPABASE_INPUT_BUCKET: string;
     }
   }
 
